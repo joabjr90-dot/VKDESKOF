@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn() && request.auth.uid == userId
+                    && request.resource.data.role == 'employee';
+      allow update: if signedIn() && request.auth.uid == userId
+                    && request.resource.data.role == resource.data.role;
+      allow delete: if false;
+    }
+    // Beta de pruebas: todos los usuarios autenticados comparten pedidos y ventas.
+    // No usar con datos reales hasta agregar aprobación de empleados y permisos por rol.
+    match /orders/{document=**} {
+      allow read, write: if signedIn();
+    }
+    match /sales/{document=**} {
+      allow read, write: if signedIn();
+    }
+  }
+}
