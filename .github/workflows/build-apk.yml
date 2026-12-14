@@ -1,5 +1,4 @@
 
-
 name: Build Android APK
 
 on:
@@ -32,6 +31,11 @@ jobs:
           flutter create --platforms=android --org com.example .
           mkdir -p android/app
           cp android-google-services.json android/app/google-services.json
+
+      - name: Configurar Google Services
+        run: |
+          sed -i "/plugins {/a\\    id 'com.google.gms.google-services' version '4.4.2' apply false" android/settings.gradle
+          sed -i "/id 'com.android.application'/a\\    id 'com.google.gms.google-services'" android/app/build.gradle
 
       - name: Instalar dependencias
         run: flutter pub get
